@@ -9,7 +9,6 @@ import {
   useStyles$,
   useTask$
 } from "@qwik.dev/core";
-import { Render } from "../render/render";
 import tabsStyles from "./tabs.css?inline";
 
 export type TabsRootProps = Omit<PropsOf<"div">, "align" | "onChange$"> & {
