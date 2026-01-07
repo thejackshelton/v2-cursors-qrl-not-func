@@ -1,0 +1,10 @@
+@layer qds {
+  [ui-qds-tabs-list][ui-orientation="vertical"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [ui-qds-tabs-root][ui-orientation="vertical"] {
+    display: flex;
+  }
+}

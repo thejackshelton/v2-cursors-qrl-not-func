@@ -1,0 +1,168 @@
+import { getNextEnabledIndex, getPrevEnabledIndex } from "../helpers";
+import {
+  $,
+  component$,
+  type PropsOf,
+  Slot,
+  sync$,
+  useComputed$,
+  useConstant,
+  useContext,
+  useSignal,
+  useTask$
+} from "@qwik.dev/core";
+import { Render } from "../render/render";
+import { tabsContextId } from "./tabs-root";
+
+export type TabsTriggerProps = PropsOf<"button"> & {
+  _index?: number;
+  value?: string;
+};
+
+export const TabsTrigger = component$((props: TabsTriggerProps) => {
+  const triggerRef = useSignal<HTMLButtonElement>();
+  const context = useContext(tabsContextId);
+
+  const currIndex = useConstant(() => {
+    const currTriggerIndex = context.currTriggerIndex;
+    context.currTriggerIndex++;
+
+    return currTriggerIndex;
+  });
+
+  useTask$(function setIndexOrder() {
+    const index = currIndex;
+    if (index === undefined) return;
+
+    context.triggerRefs.value[index] = triggerRef;
+  });
+
+  const handleSelect$ = $(() => {
+    if (props.value) {
+      context.selectedValueSig.value = props.value;
+    } else {
+      context.selectedValueSig.value = currIndex?.toString() ?? "No index";
+    }
+  });
+
+  const isSelectedSig = useComputed$(() => {
+    const isIndexBased = Number.parseInt(context.selectedValueSig.value) === currIndex;
+
+    const isValueBased = props.value === context.selectedValueSig.value;
+
+    return isIndexBased || isValueBased;
+  });
+
+  const handleKeyDownSync$ = sync$((e: KeyboardEvent) => {
+    const keys = ["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"];
+    if (!keys.includes(e.key)) return;
+    e.preventDefault();
+  });
+
+  const handleNavigation$ = $((e: KeyboardEvent) => {
+    switch (e.key) {
+      case "ArrowRight": {
+        if (context.orientationSig.value === "vertical") {
+          return;
+        }
+
+        const nextIndex = getNextEnabledIndex({
+          items: context.triggerRefs.value,
+          currentIndex: currIndex ?? 0,
+          loop: context.loopSig.value
+        });
+
+        context.triggerRefs.value[nextIndex].value?.focus();
+        break;
+      }
+
+      case "ArrowDown": {
+        if (context.orientationSig.value === "horizontal") {
+          return;
+        }
+
+        const nextIndex = getNextEnabledIndex({
+          items: context.triggerRefs.value,
+          currentIndex: currIndex ?? 0,
+          loop: context.loopSig.value
+        });
+
+        context.triggerRefs.value[nextIndex].value?.focus();
+        break;
+      }
+
+      case "ArrowLeft": {
+        if (context.orientationSig.value === "vertical") {
+          return;
+        }
+
+        const prevIndex = getPrevEnabledIndex({
+          items: context.triggerRefs.value,
+          currentIndex: currIndex ?? 0,
+          loop: context.loopSig.value
+        });
+
+        context.triggerRefs.value[prevIndex].value?.focus();
+        break;
+      }
+
+      case "ArrowUp": {
+        if (context.orientationSig.value === "horizontal") {
+          return;
+        }
+
+        const prevIndex = getPrevEnabledIndex({
+          items: context.triggerRefs.value,
+          currentIndex: currIndex ?? 0,
+          loop: context.loopSig.value
+        });
+
+        context.triggerRefs.value[prevIndex].value?.focus();
+        break;
+      }
+
+      case "Home": {
+        const firstEnabledIndex = getNextEnabledIndex({
+          items: context.triggerRefs.value,
+          currentIndex: -1,
+          loop: context.loopSig.value
+        });
+
+        context.triggerRefs.value[firstEnabledIndex].value?.focus();
+        break;
+      }
+
+      case "End": {
+        const lastEnabledIndex = getPrevEnabledIndex({
+          items: context.triggerRefs.value,
+          currentIndex: context.triggerRefs.value.length,
+          loop: context.loopSig.value
+        });
+
+        context.triggerRefs.value[lastEnabledIndex].value?.focus();
+        break;
+      }
+    }
+  });
+
+  return (
+    <Render
+      internalRef={triggerRef}
+      ui-qds-tabs-trigger
+      role="tab"
+      fallback="button"
+      ui-orientation={
+        context.orientationSig.value === "vertical" ? "vertical" : "horizontal"
+      }
+      onClick$={[handleSelect$, props.onClick$]}
+      onFocus$={[context.selectOnFocus ? handleSelect$ : undefined, props.onFocus$]}
+      onKeyDown$={[handleKeyDownSync$, handleNavigation$, props.onKeyDown$]}
+      tabIndex={isSelectedSig.value ? 0 : -1}
+      ui-selected={isSelectedSig.value}
+      aria-selected={isSelectedSig.value ? "true" : "false"}
+      {...props}
+    >
+      <Slot />
+    </Render>
+  );
+});
