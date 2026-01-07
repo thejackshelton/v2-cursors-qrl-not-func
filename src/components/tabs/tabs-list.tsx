@@ -8,16 +8,15 @@ export const TabsList = component$((props: TabsListProps) => {
   const context = useContext(tabsContextId);
 
   return (
-    <Render
+    <div
       ui-qds-tabs-list
       role="tablist"
-      fallback="div"
       ui-orientation={
         context.orientationSig.value === "vertical" ? "vertical" : "horizontal"
       }
       {...props}
     >
       <Slot />
-    </Render>
+    </div>
   );
 });

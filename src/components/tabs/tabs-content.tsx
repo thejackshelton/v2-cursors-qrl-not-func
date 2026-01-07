@@ -33,16 +33,15 @@ export const TabsContent = component$((props: TabsContentProps) => {
   });
 
   return (
-    <Render
+    <div
       ui-qds-tabs-content
       role="tabpanel"
-      fallback="div"
       hidden={!isVisibleSig.value}
       tabIndex={isVisibleSig.value ? 0 : -1}
       aria-live="off"
       {...props}
     >
       <Slot />
-    </Render>
+    </div>
   );
 });

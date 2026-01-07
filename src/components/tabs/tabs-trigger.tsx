@@ -146,11 +146,10 @@ export const TabsTrigger = component$((props: TabsTriggerProps) => {
   });
 
   return (
-    <Render
-      internalRef={triggerRef}
+    <button
+      ref={triggerRef}
       ui-qds-tabs-trigger
       role="tab"
-      fallback="button"
       ui-orientation={
         context.orientationSig.value === "vertical" ? "vertical" : "horizontal"
       }
@@ -163,6 +162,6 @@ export const TabsTrigger = component$((props: TabsTriggerProps) => {
       {...props}
     >
       <Slot />
-    </Render>
+    </button>
   );
 });

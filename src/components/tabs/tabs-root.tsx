@@ -72,15 +72,14 @@ export const TabsRoot = component$((props: TabsRootProps) => {
   });
 
   return (
-    <Render
+    <div
       ui-qds-tabs-root
-      fallback="div"
       ui-orientation={
         context.orientationSig.value === "vertical" ? "vertical" : "horizontal"
       }
       {...rest}
     >
       <Slot />
-    </Render>
+    </div>
   );
 });
