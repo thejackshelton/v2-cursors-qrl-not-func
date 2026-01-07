@@ -44,21 +44,9 @@ export const TabsTrigger = component$((props: TabsTriggerProps) => {
     }
   });
 
-  const isSelectedSig = useComputed$(() => {
-    const isIndexBased = Number.parseInt(context.selectedValueSig.value) === currIndex;
-
-    const isValueBased = props.value === context.selectedValueSig.value;
-
-    return isIndexBased || isValueBased;
-  });
-
   const handleNavigation$ = $((e: KeyboardEvent) => {
     switch (e.key) {
       case "ArrowRight": {
-        if (context.orientationSig.value === "vertical") {
-          return;
-        }
-
         const nextIndex = getNextEnabledIndex({
           items: context.triggerRefs.value,
           currentIndex: currIndex ?? 0,
@@ -70,10 +58,6 @@ export const TabsTrigger = component$((props: TabsTriggerProps) => {
       }
 
       case "ArrowLeft": {
-        if (context.orientationSig.value === "vertical") {
-          return;
-        }
-
         const prevIndex = getPrevEnabledIndex({
           items: context.triggerRefs.value,
           currentIndex: currIndex ?? 0,
@@ -91,11 +75,7 @@ export const TabsTrigger = component$((props: TabsTriggerProps) => {
       ref={triggerRef}
       ui-qds-tabs-trigger
       role="tab"
-      ui-orientation={
-        context.orientationSig.value === "vertical" ? "vertical" : "horizontal"
-      }
-      onClick$={[handleSelect$, props.onClick$]}
-      onFocus$={[context.selectOnFocus ? handleSelect$ : undefined, props.onFocus$]}
+      onFocus$={handleSelect$}
       onKeyDown$={[handleNavigation$, props.onKeyDown$]}
       {...props}
     >

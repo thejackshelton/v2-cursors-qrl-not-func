@@ -6,10 +6,8 @@ import {
   Slot,
   useContextProvider,
   useSignal,
-  useStyles$,
-  useTask$
+  useStyles$
 } from "@qwik.dev/core";
-import tabsStyles from "./tabs.css?inline";
 
 export type TabsRootProps = Omit<PropsOf<"div">, "align" | "onChange$"> & {
   value?: string;
@@ -36,9 +34,7 @@ type TabsContext = {
 export const TabsRoot = component$((props: TabsRootProps) => {
   const { onChange$, selectOnFocus = true, ...rest } = props;
 
-  useStyles$(tabsStyles);
   const triggerRefs = useSignal<TriggerRef[]>([]);
-  const isInitialRenderSig = useSignal(true);
   const currTriggerIndex = 0;
   const currContentIndex = 0;
 
@@ -58,24 +54,9 @@ export const TabsRoot = component$((props: TabsRootProps) => {
 
   useContextProvider(tabsContextId, context);
 
-  useTask$(function handleTabChange({ track, cleanup }) {
-    track(() => selectedValueSig.value);
-
-    if (!isInitialRenderSig.value) {
-      onChange$?.(selectedValueSig.value);
-    }
-
-    cleanup(() => {
-      isInitialRenderSig.value = false;
-    });
-  });
-
   return (
     <div
       ui-qds-tabs-root
-      ui-orientation={
-        context.orientationSig.value === "vertical" ? "vertical" : "horizontal"
-      }
       {...rest}
     >
       <Slot />
